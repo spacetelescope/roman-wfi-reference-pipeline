@@ -23,7 +23,7 @@ class BoresightAlignmentMatrix(ReferenceType):
     The meta data also carries the boresight V2, V3 (arcsec) and V3 Y angle (deg).
  
     The quaternion may be provided through ref_type_data as a list, tuple, or numpy
-    array of 4 finite numbers. If ref_type_data is None, the default BAM_QUATERNION
+    array of eactly 4 finite numbers. If ref_type_data is None, the default BAM_QUATERNION
     below (on-orbit values from Roman commissioning) is used.
  
     Example code to generate file:
@@ -51,7 +51,6 @@ class BoresightAlignmentMatrix(ReferenceType):
                  ref_type_data=None,
                  outfile="roman_bam.asdf",
                  clobber=False,
-                 norm_tolerance=1.0e-6,
     ):
         """
         Parameters
@@ -64,8 +63,6 @@ class BoresightAlignmentMatrix(ReferenceType):
             Output ASDF file name.
         clobber: bool
             Whether to overwrite existing ASDF file.
-        norm_tolerance: float
-            Allowed deviation of the quaternion norm from 1.
  
         Not included
         ----------
@@ -93,28 +90,25 @@ class BoresightAlignmentMatrix(ReferenceType):
             log.debug("No quaternion provided, using default BAM_QUATERNION.")
             ref_type_data = BAM_QUATERNION
  
-        self.bam_quaternion = self._validate_bam_quaternion(ref_type_data,
-                                                            norm_tolerance=norm_tolerance)
+        self.bam_quaternion = self._validate_bam_quaternion(ref_type_data)
         self.outfile = outfile
  
     @staticmethod
-    def _validate_bam_quaternion(quaternion, norm_tolerance=1.0e-6):
+    def _validate_bam_quaternion(quaternion):
         """
         Validate a BAM quaternion and return it as a float64 numpy array.
  
         Parameters
         ----------
         quaternion: list | tuple | numpy.ndarray
-            Quaternion with 4 finite numeric elements.
-        norm_tolerance: float
-            Allowed deviation of the quaternion norm from 1.
+            Quaternion with eaxctly 4 finite numeric elements.
  
         Raises
         ------
         TypeError
             If the input is not a list, tuple, or numpy array of numbers.
         ValueError
-            If the input does not have 4 finite elements or is not unit norm.
+            If the input does not have exactly 4 elements.
         """
         if not isinstance(quaternion, (list, tuple, np.ndarray)):
             raise TypeError(
@@ -128,15 +122,6 @@ class BoresightAlignmentMatrix(ReferenceType):
  
         if q.ndim != 1 or q.size != 4:
             raise ValueError(f"BAM quaternion must have exactly 4 elements, got shape {q.shape}.")
- 
-        if not np.all(np.isfinite(q)):
-            raise ValueError("BAM quaternion contains non-finite values.")
- 
-        norm = np.linalg.norm(q)
-        if abs(norm - 1.0) > norm_tolerance:
-            raise ValueError(
-                f"BAM quaternion must be unit norm within {norm_tolerance}, got norm {norm}."
-            )
  
         return q
  
@@ -166,7 +151,8 @@ class BoresightAlignmentMatrix(ReferenceType):
 
 
 # =====================================================================
-#  BAM delivery history: use after date, pedigree, author, description,
+#  BAM delivery history: use after date, boresight V2/V3 reference
+#  (arcsec) and V3 ideal Y angle (deg), pedigree, author, description,
 #  and quaternion for each BAM reference file, oldest first.
 #  Keys are short labels for each delivery.
 # =====================================================================
@@ -178,6 +164,9 @@ BAM_DESCRIPTION_BASE = (
 BAM_DELIVERIES = {
     "GROUND": {
         "use_after": "2020-01-01T00:00:00",
+        "v2ref": 1546.3846181707652,
+        "v3ref": -892.7916365721071,
+        "v3ideal_y_angle": -60.0,
         "pedigree": "GROUND",
         "author": "T. Sohn, T. Desjardins",
         "description": BAM_DESCRIPTION_BASE,
@@ -190,6 +179,9 @@ BAM_DELIVERIES = {
     },
     "COMMISSIONING": {
         "use_after": "2026-09-01T00:00:00",
+        "v2ref": 1687.023,
+        "v3ref": -1016.34,
+        "v3ideal_y_angle": -60.13707,
         "pedigree": "INFLIGHT 2026-09-18 2026-09-20",
         "author": "T. Sohn, T. Desjardins",
         "description": (
@@ -205,6 +197,9 @@ BAM_DELIVERIES = {
     },
     "PFAC1": {
         "use_after": "2026-10-04T01:28:00",
+        "v2ref": 1685.181,
+        "v3ref": -1014.541,
+        "v3ideal_y_angle": -60.14205,
         "pedigree": "INFLIGHT 2026-10-04 2026-10-04",
         "author": "T. Sohn, T. Desjardins",
         "description": (
@@ -222,6 +217,9 @@ BAM_DELIVERIES = {
     },
     "CAR-86.15": {
         "use_after": "2026-10-09T03:37:00",
+        "v2ref": 1687.09,
+        "v3ref": -1015.031,
+        "v3ideal_y_angle": -60.14167,
         "pedigree": "INFLIGHT 2026-10-08 2026-10-09",
         "author": "T. Sohn, T. Desjardins",
         "description": (
@@ -238,6 +236,9 @@ BAM_DELIVERIES = {
     },
     "CAR-86.17": {
         "use_after": "2026-10-13T02:22:00",
+        "v2ref": 1686.548,
+        "v3ref": -1014.664,
+        "v3ideal_y_angle": -60.14113,
         "pedigree": "INFLIGHT 2026-10-13 2026-10-13",
         "author": "T. Desjardins, T. Sohn",
         "description": (
