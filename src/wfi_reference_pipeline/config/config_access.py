@@ -1,4 +1,5 @@
 import importlib.util
+import os
 from pathlib import Path
 
 import yaml
@@ -66,7 +67,8 @@ def _validate_config(config_file_dict, schema, config_location_str):
 
 
 def _get_config(config_filename):
-    """Return a dictionary that holds the contents of config.yml
+    """
+    Load a configuration file from an explicit path or a config directory
 
      Parameters
     ----------
@@ -77,19 +79,32 @@ def _get_config(config_filename):
     -------
     settings : dict
         A dictionary that holds the contents of the config file.
+    config_file_location : Path
+        The full path to the configuration file that was loaded.
     """
 
-    # all config files stored in same directory
-    current_path = Path(__file__).parent.resolve()
-    config_file_location = current_path / config_filename
-    if not config_file_location.is_file():
-        config_file_location = None  # Config file not found
+    filename = os.fspath(config_filename)
+    config_filename_path = Path(filename).expanduser()
+    package_config_dir = Path(__file__).parent.resolve()
+    env_config_dir = os.environ.get("WFI_REFERENCE_PIPELINE_CONFIG_DIR")
 
-    if config_file_location is None:
+    if config_filename_path.is_absolute() or os.path.dirname(filename) or isinstance(config_filename, os.PathLike):
+        config_file_location = config_filename_path
+    elif env_config_dir:
+        directory = Path(env_config_dir).expanduser()
+        if not directory.is_dir():
+            raise FileNotFoundError(f"Configuration directory does not exist: {directory}")
+        config_file_location = directory / config_filename_path
+        # A user config.yml must never fall back to another installation's settings.
+        if not config_file_location.is_file() and filename != "config.yml":
+            config_file_location = package_config_dir / config_filename_path
+    else:
+        config_file_location = package_config_dir / config_filename_path
+
+    if not config_file_location.is_file():
         raise FileNotFoundError(
-            f"""The WFI_REFERENCE_PIPELINE package requires a {config_filename} inside
-            the 'src/wfi_reference_pipeline/config' folder.
-            """
+            f"Configuration file not found: {config_file_location}. "
+            "See the README configuration instructions."
         )
 
     with open(config_file_location, "r") as config_file:
@@ -109,8 +124,8 @@ def get_logging_config(config_file="config.yml"):
 
     Parameters
     ----------
-    config_file : str, optional
-        The name of the configuration file to load, by default "config.yml".
+    config_file : str or path-like, optional
+        Configuration filename or path, by default "config.yml".
 
     Returns
     -------
@@ -129,8 +144,8 @@ def get_data_files_config(config_file="config.yml"):
 
     Parameters
     ----------
-    config_file : str, optional
-        The name of the configuration file to load, by default "config.yml".
+    config_file : str or path-like, optional
+        Configuration filename or path, by default "config.yml".
 
     Returns
     -------
@@ -147,8 +162,8 @@ def get_db_config(config_file="config.yml"):
 
     Parameters
     ----------
-    config_file : str, optional
-        The name of the configuration file to load, by default config.yml.
+    config_file : str or path-like, optional
+        Configuration filename or path, by default "config.yml".
 
     Returns
     -------
@@ -168,8 +183,8 @@ def get_pipelines_config(ref_type, config_file="pipelines_config.yml"):
     ----------
     ref_type : CONSTANT
         The defined reference type from constants.py
-    config_file : str, optional
-        The name of the configuration file to load, by default "pipelines_config.yml".
+    config_file : str or path-like, optional
+        Configuration filename or path, by default "pipelines_config.yml".
 
     Returns
     -------
@@ -198,8 +213,8 @@ def get_quality_control_config(ref_type, detector=None, config_file=None):
     ----------
     ref_type : CONSTANT
         The defined reference type from constants.py
-    config_file : str, optional
-        The name of the configuration file to load, by default None.
+    config_file : str or path-like, optional
+        Configuration filename or path, by default None.
 
     Returns
     -------
@@ -232,8 +247,8 @@ def get_crds_submission_config(config_file="crds_submission_config.yml"):
 
     Parameters
     ----------
-    config_file : str, optional
-        The name of the configuration file to load, by default "crds_submission_config.yml".
+    config_file : str or path-like, optional
+        Configuration filename or path, by default "crds_submission_config.yml".
 
     Returns
     -------
