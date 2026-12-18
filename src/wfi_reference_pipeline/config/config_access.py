@@ -1,5 +1,6 @@
 import importlib.util
 import os
+from importlib.resources import files
 from pathlib import Path
 
 import yaml
@@ -12,6 +13,7 @@ from wfi_reference_pipeline.utilities.schemas import (
     QC_CONFIG_SCHEMA,
 )
 
+CONFIG_RESOURCE = "wfi_reference_pipeline.config" # The importlib.resources package resource for the config directory set in pyproject.toml
 
 def _validate_rtb_db_installed():
     """
@@ -79,13 +81,12 @@ def _get_config(config_filename):
     -------
     settings : dict
         A dictionary that holds the contents of the config file.
-    config_file_location : Path
-        The full path to the configuration file that was loaded.
+    config_file_location : pathlib.Path or importlib.resources.abc.Traversable
+        The location of the configuration file that was loaded.
     """
 
     filename = os.fspath(config_filename)
     config_filename_path = Path(filename).expanduser()
-    package_config_dir = Path(__file__).parent.resolve()
     env_config_dir = os.environ.get("ROMAN_WFI_RFP_CONFIG_DIR")
 
     if config_filename_path.is_absolute() or os.path.dirname(filename) or isinstance(config_filename, os.PathLike):
@@ -97,9 +98,9 @@ def _get_config(config_filename):
         config_file_location = directory / config_filename_path
         # A user config.yml must never fall back to another installation's settings.
         if not config_file_location.is_file() and filename != "config.yml":
-            config_file_location = package_config_dir / config_filename_path
+            config_file_location = files(CONFIG_RESOURCE).joinpath(filename)
     else:
-        config_file_location = package_config_dir / config_filename_path
+        config_file_location = files(CONFIG_RESOURCE).joinpath(filename)
 
     if not config_file_location.is_file():
         raise FileNotFoundError(
@@ -107,7 +108,7 @@ def _get_config(config_filename):
             "See the README configuration instructions."
         )
 
-    with open(config_file_location, "r") as config_file:
+    with config_file_location.open("r", encoding="utf-8") as config_file:
         try:
             settings = yaml.safe_load(config_file)
         except yaml.YAMLError as e:
