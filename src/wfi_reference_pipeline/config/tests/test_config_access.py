@@ -12,7 +12,7 @@ from wfi_reference_pipeline.config.config_access import (
     get_quality_control_config,
 )
 
-CONFIG_DIR_ENV = "WFI_REFERENCE_PIPELINE_CONFIG_DIR"
+CONFIG_DIR_ENV = "ROMAN_WFI_RFP_CONFIG_DIR"
 CONFIG_DIR = Path(__file__).resolve().parents[1]
 
 

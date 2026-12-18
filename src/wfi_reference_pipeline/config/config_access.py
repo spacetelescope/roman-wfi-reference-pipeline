@@ -86,7 +86,7 @@ def _get_config(config_filename):
     filename = os.fspath(config_filename)
     config_filename_path = Path(filename).expanduser()
     package_config_dir = Path(__file__).parent.resolve()
-    env_config_dir = os.environ.get("WFI_REFERENCE_PIPELINE_CONFIG_DIR")
+    env_config_dir = os.environ.get("ROMAN_WFI_RFP_CONFIG_DIR")
 
     if config_filename_path.is_absolute() or os.path.dirname(filename) or isinstance(config_filename, os.PathLike):
         config_file_location = config_filename_path
