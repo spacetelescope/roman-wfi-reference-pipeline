@@ -31,9 +31,8 @@ Use
 Dependencies
 ------------
 
-    The user must have a configuration file named ``config.yml``
-    placed in the /src/wfi_reference_pipeline/config directory.
-    use the "Logging" section of example_config.yml as a template
+    Configure ``config.yml`` as described in the README. Use the "logging"
+    section of the packaged example_config.yml as a template.
 
 
 

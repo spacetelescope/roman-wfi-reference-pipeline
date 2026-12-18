@@ -11,8 +11,22 @@
 
 It is recommended to begin with a clean environment, such as:
 ```buildoutcfg
-conda create -n wfirefpipe python=3.12
+conda create -n wfirefpipe python=3.14
+conda activate wfirefpipe
 ```
+This pipeline is configuration driven.  In order for it to function properly, you will need to set your preferred path for configuration files to persist.  This is first accomplished by setting the environment variable `ROMAN_WFI_RFP_CONFIG_DIR` to your preferred pipeline config path, and adding it to the configuration file in your home directory.
+
+macOS & Linux:
+```buildoutcfg
+echo 'export ROMAN_WFI_RFP_CONFIG_DIR="~/.config/wfi-reference-pipeline/"' >> ~/.bashrc
+source ~/.bashrc
+```
+Windows (open a new terminal window after doing the following):
+```buildoutcfg
+setx ROMAN_WFI_RFP_CONFIG_DIR "C:\Users\<Username>\.wfi-reference-pipeline"
+```
+> NOTE: You can choose any directory to store your configuration files
+
 To install the package for general usage:
 ```buildoutcfg
 pip install .
@@ -32,9 +46,16 @@ This will also install all of the dependencies.
 > If you would like to install with custom dependencies,
 > just update them in requirements.txt and `pip install -r requrements.txt`
 
-Users must create a config.yml living at:
-```/wfi_reference_pipeline/src/wfi_reference_pipeline/config/config.yml```
-Use example_config.yml in the same directory as a template.
+## Configuration
+
+Reminder to set `ROMAN_WFI_RFP_CONFIG_DIR` in each shell or in your environment before
+running the pipeline. Its `config.yml` is required; it is not supplied with the
+distribution.
+
+In your configuration directory, create `config.yml` to set the logging and data directories and, if needed, database
+settings.  You can use `example_config.yml` as a template for how to populate `config.yml`.
+
+You can also update various pipeline wide settings in `pipelines_config.yml`.
 
 
 ## Installation with RTB database access

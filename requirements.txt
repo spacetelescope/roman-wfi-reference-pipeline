@@ -1,5 +1,6 @@
 astropy==7.0.2
 crds==12.1.8
+jsonschema>=4
 matplotlib==3.10.3
 numpy==2.2.6
 pandas==2.2.3

@@ -2,14 +2,12 @@
 Tools for sending notifications from the pipeline.
 """
 
-import importlib.resources as pkg_resources
 import json
 import logging
 
 import requests
-import yaml
 
-from wfi_reference_pipeline import config
+from wfi_reference_pipeline.config.config_access import _get_config
 
 
 def send_slack_message(message, token, config_file='slack_dev.yml'):
@@ -21,9 +19,9 @@ def send_slack_message(message, token, config_file='slack_dev.yml'):
     message (str):
         Message to send to the slack channel.
 
-    config_file (str; optional; default="slack_dev.yml"):
-        YAML file containing the configuration information for the slack
-        integration including optional name/icon information.
+    config_file (str or path-like; optional; default="slack_dev.yml"):
+        YAML filename or path containing the configuration information for the
+        slack integration including optional name/icon information.
 
     Returns
     -------
@@ -33,8 +31,7 @@ def send_slack_message(message, token, config_file='slack_dev.yml'):
     try:
         # token = os.environ['WFI_SLACK_TOKEN']
         if config_file:
-            with pkg_resources.open_text(config, config_file) as cf:
-                slack_config = yaml.safe_load(cf)
+            slack_config, _ = _get_config(config_file)
         else:
             slack_config = {}
 
